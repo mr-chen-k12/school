@@ -80,6 +80,24 @@
       padding: 0;
     }
 
+    /* Direct inline editing visual cues in preview */
+    [contenteditable="true"] {
+      outline: none;
+      border-radius: 2px;
+      cursor: text;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    [contenteditable="true"]:hover {
+      background-color: rgba(59, 130, 246, 0.08);
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.35);
+    }
+
+    [contenteditable="true"]:focus {
+      background-color: #eff6ff;
+      box-shadow: 0 0 0 1.5px #2563eb;
+    }
+
     /* Custom Checkbox Box for authentic form look */
     .form-checkbox {
       display: inline-flex;
@@ -165,10 +183,14 @@
         line-height: 1.22 !important;
       }
 
-      /* Remove yellow editor highlights when printing / exporting PDF */
-      .highlight-preview {
+      /* Remove yellow editor highlights and edit outlines when printing / exporting PDF */
+      .highlight-preview,
+      [contenteditable="true"],
+      [contenteditable="true"]:hover,
+      [contenteditable="true"]:focus {
         background-color: transparent !important;
         border-bottom: none !important;
+        box-shadow: none !important;
         padding: 0 !important;
       }
     }
@@ -185,8 +207,14 @@
         </svg>
       </div>
       <div>
-        <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Field Trip Permission Slip Builder</h1>
-        <p class="text-xs text-slate-500 hidden sm:block">Edit highlighted trip details on the left &bull; Live print-ready form on the right</p>
+        <div class="flex items-center gap-2">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Field Trip Permission Slip Builder</h1>
+          <span id="saveStatusBadge" class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 transition-opacity duration-300">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span id="saveStatusText">Saved</span>
+          </span>
+        </div>
+        <p class="text-xs text-slate-500 hidden sm:block">Edit on the left or click directly inside the preview document &bull; Auto-saves locally</p>
       </div>
     </div>
 
@@ -203,6 +231,13 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
         </svg>
         Reset Sample
+      </button>
+
+      <button type="button" id="btnClearStorage" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-amber-800 bg-amber-50 border border-amber-300 rounded-lg hover:bg-amber-100 transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+        </svg>
+        Clear Saved Data
       </button>
 
       <button type="button" id="btnClear" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-lg hover:bg-rose-100 transition">
@@ -244,7 +279,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           <div>
-            <span class="font-semibold">Tip:</span> Fields highlighted in yellow on the preview update live as you type. Highlights automatically disappear when printing or saving as PDF.
+            <span class="font-semibold">Tip:</span> You can type in the inputs below <strong>or click directly on any text in the preview document</strong> to edit it. Everything saves automatically to your browser.
           </div>
         </div>
 
@@ -290,7 +325,7 @@
               <span class="text-[11px] text-slate-400">Supports multiple lines</span>
             </div>
             <textarea id="inputActivities" rows="4" placeholder="Enter schedule and activities..."
-              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition leading-relaxed">Corporate visit: RapDev
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition leading-relaxed">Cooperate visit: RapDev
 10:10 Company Introduction(s)
 10:30 Department visit breakouts (scavenger hunt/Bingo card)
 12:00 Wrap Up (Lunch)</textarea>
@@ -437,42 +472,42 @@
       <article id="documentSheet" class="permission-sheet shadow-xl rounded-sm">
 
         <!-- Document Title -->
-        <h1>Parental Authorization for Day Field Trip</h1>
+        <h1 id="docTitle" data-editable-key="docTitle" contenteditable="true">Parental Authorization for Day Field Trip</h1>
 
         <!-- Header Grid Table -->
         <table class="trip-table">
           <tbody>
             <tr>
               <td style="width: 54%;">
-                <strong>School Name:</strong>&nbsp;
-                <span id="prevSchool" class="highlight-preview font-semibold">Murphy K - 8</span>
+                <strong id="lblSchool" data-editable-key="lblSchool" contenteditable="true">School Name:</strong>&nbsp;
+                <span id="prevSchool" data-sync-input="inputSchool" contenteditable="true" class="highlight-preview font-semibold">Murphy K - 8</span>
               </td>
               <td style="width: 46%;">
-                <strong>Student Name:</strong>&nbsp;
-                <span id="prevStudentTop" class="font-semibold"></span>
+                <strong id="lblStudentTop" data-editable-key="lblStudentTop" contenteditable="true">Student Name:</strong>&nbsp;
+                <span id="prevStudentTop" data-sync-input="inputStudentName" contenteditable="true" class="font-semibold inline-block min-w-[90pt]"></span>
               </td>
             </tr>
             <tr>
               <td>
-                <strong>Date(s) of Trip:</strong>&nbsp;
-                <span id="prevDate" class="highlight-preview font-semibold">1/28/26&nbsp;&nbsp;&nbsp;9 AM to 2 PM</span>
+                <strong id="lblDate" data-editable-key="lblDate" contenteditable="true">Date(s) of Trip:</strong>&nbsp;
+                <span id="prevDate" data-sync-input="inputDate" contenteditable="true" class="highlight-preview font-semibold">1/28/26&nbsp;&nbsp;&nbsp;9 AM to 2 PM</span>
               </td>
               <td>
-                <strong>Destination:</strong>&nbsp;
-                <span id="prevDestination" class="highlight-preview font-semibold">STEMatch - RAPDev</span>
+                <strong id="lblDestination" data-editable-key="lblDestination" contenteditable="true">Destination:</strong>&nbsp;
+                <span id="prevDestination" data-sync-input="inputDestination" contenteditable="true" class="highlight-preview font-semibold">STEMatch - RAPDev</span>
               </td>
             </tr>
             <tr>
               <td colspan="2">
-                <strong>Purpose(s):</strong>&nbsp;
-                <span id="prevPurpose" class="highlight-preview font-semibold">Museum Exploration</span>
+                <strong id="lblPurpose" data-editable-key="lblPurpose" contenteditable="true">Purpose(s):</strong>&nbsp;
+                <span id="prevPurpose" data-sync-input="inputPurpose" contenteditable="true" class="highlight-preview font-semibold">Museum Exploration</span>
               </td>
             </tr>
             <tr>
               <td colspan="2">
                 <div style="display: flex; align-items: flex-start; gap: 4pt;">
-                  <strong style="white-space: nowrap;">List of Activities:</strong>
-                  <div id="prevActivities" class="highlight-preview font-semibold" style="white-space: pre-line;">Corporate visit: RapDev
+                  <strong id="lblActivities" data-editable-key="lblActivities" contenteditable="true" style="white-space: nowrap;">List of Activities:</strong>
+                  <div id="prevActivities" data-sync-input="inputActivities" contenteditable="true" class="highlight-preview font-semibold flex-1" style="white-space: pre-line;">Cooperate visit: RapDev
 10:10 Company Introduction(s)
 10:30 Department visit breakouts (scavenger hunt/Bingo card)
 12:00 Wrap Up (Lunch)</div>
@@ -484,170 +519,171 @@
 
         <!-- Supervision & Transportation Block -->
         <div class="section-block" style="margin-bottom: 5pt;">
-          <div style="margin-bottom: 2.5pt;">
+          <div style="margin-bottom: 2.5pt;" id="supHeader" data-editable-key="supHeader" contenteditable="true">
             <strong>Supervision:</strong> <em>(Check One)</em>
           </div>
           <div style="padding-left: 10pt; margin-bottom: 2pt; display: flex; align-items: flex-start;">
-            <span id="boxSupAll" class="form-checkbox highlight-preview">X</span>
-            <span>Students will be directly supervised by adult chaperones on this trip at all times.</span>
+            <span id="boxSupAll" class="form-checkbox highlight-preview cursor-pointer select-none" title="Click to toggle">X</span>
+            <span id="supAllText" data-editable-key="supAllText" contenteditable="true">Students will be directly supervised by adult chaperones on this trip at all times.</span>
           </div>
           <div style="padding-left: 10pt; margin-bottom: 3pt; display: flex; align-items: flex-start;">
-            <span id="boxSupExc" class="form-checkbox highlight-preview">&nbsp;</span>
+            <span id="boxSupExc" class="form-checkbox highlight-preview cursor-pointer select-none" title="Click to toggle">&nbsp;</span>
             <span>
-              Students will be directly supervised by adult chaperones on this trip with the following exceptions:
-              <span id="prevExceptions" class="highlight-preview font-semibold"></span>
+              <span id="supExcText" data-editable-key="supExcText" contenteditable="true">Students will be directly supervised by adult chaperones on this trip with the following exceptions:</span>
+              <span id="prevExceptions" data-sync-input="inputExceptions" contenteditable="true" class="highlight-preview font-semibold inline-block min-w-[60pt]"></span>
             </span>
           </div>
           <div>
-            Students will be transported by <span id="prevTransport" class="highlight-preview font-semibold">Public Transit or School Bus</span>.
+            <span id="transportPrefix" data-editable-key="transportPrefix" contenteditable="true">Students will be transported by</span>
+            <span id="prevTransport" data-sync-input="inputTransport" contenteditable="true" class="highlight-preview font-semibold">Public Transit or School Bus</span>.
           </div>
         </div>
 
         <!-- AUTHORIZATION AND ACKNOWLEDGMENT OF RISKS -->
         <div class="section-block">
-          <h2>AUTHORIZATION AND ACKNOWLEDGMENT OF RISKS</h2>
-          <p>
+          <h2 id="riskHeading" data-editable-key="riskHeading" contenteditable="true">AUTHORIZATION AND ACKNOWLEDGMENT OF RISKS</h2>
+          <p id="riskP1" data-editable-key="riskP1" contenteditable="true">
             I understand that my/my child’s participation in this field trip is voluntary and may expose me/my child to some risk(s). I have read and understand the description of the field trip (on the front page of this form) and authorize myself/my child to participate in the planned components of the field trip.
           </p>
-          <p>
+          <p id="riskP2" data-editable-key="riskP2" contenteditable="true">
             I assume full responsibility for any risk of personal or property damages arising out of or related to my/my child’s participation in this field trip, including any acts of negligence or otherwise from the moment that my student is under BPS supervision and throughout the duration of the trip. I further agree to indemnify and to hold harmless BPS and any of the individuals and other organizations associated with BPS in this field trip from any claim or liability arising out of my/my child’s participation in this field trip.
           </p>
-          <p>
+          <p id="riskP3" data-editable-key="riskP3" contenteditable="true">
             I also understand that participation in the field trip will involve activities off of school property; therefore, neither the Boston Public Schools, nor its employees nor volunteers, will have any responsibility for the condition and use of any non-school property.
           </p>
-          <p>
+          <p id="riskP4" data-editable-key="riskP4" contenteditable="true">
             I understand that BPS is not responsible for my/my child’s supervision during such periods of time when I/my child may be absent from a BPS supervised activity. Such occasions are noted in the “Supervision” section in this agreement.
           </p>
-          <p>
+          <p id="riskP5" data-editable-key="riskP5" contenteditable="true">
             I state that I have/my child has read and agree(s) to abide by the terms and conditions set forth in the BPS Code of Conduct, and to abide by all decisions made by teachers, staff, and those in authority. I agree that BPS has the right to enforce these rules, standards, and instructions. I agree that my/my child’s participation in this field trip may at any time be terminated by BPS in the light of my/my child’s failure to follow these regulations, or for any reason which BPS may deem to be in the best interest of a student group, and that I/my child may be sent home at my own expense with no refund as a result. In addition, chaperones may alter trip activities to ensure individual and/or group safety.
           </p>
         </div>
 
         <!-- STUDENT AGREEMENT -->
         <div class="section-block">
-          <h2>STUDENT AGREEMENT</h2>
-          <p>
+          <h2 id="studentHeading" data-editable-key="studentHeading" contenteditable="true">STUDENT AGREEMENT</h2>
+          <p id="studentP1" data-editable-key="studentP1" contenteditable="true">
             While participating in this field trip, I understand I will be a representative of BPS and my community. I understand that appropriate standards must be observed, and I will accept responsibility for maintaining good conduct and abide by school based rules and the Boston Public Schools’ Code of Conduct.
           </p>
           <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 8pt; margin-bottom: 4pt; gap: 20pt;">
             <div style="flex: 1.6;">
               <div style="border-bottom: 1px solid #000; height: 11pt;">X</div>
-              <div style="font-size: 8.5pt; padding-top: 1pt;">Student Signature</div>
+              <div id="lblStudentSig" data-editable-key="lblStudentSig" contenteditable="true" style="font-size: 8.5pt; padding-top: 1pt;">Student Signature</div>
             </div>
             <div style="flex: 0.8;">
               <div style="border-bottom: 1px solid #000; height: 11pt;">&nbsp;</div>
-              <div style="font-size: 8.5pt; padding-top: 1pt;">Date</div>
+              <div id="lblStudentDate" data-editable-key="lblStudentDate" contenteditable="true" style="font-size: 8.5pt; padding-top: 1pt;">Date</div>
             </div>
           </div>
         </div>
 
         <!-- MEDICAL AUTHORIZATION -->
         <div class="section-block">
-          <h2>MEDICAL AUTHORIZATION</h2>
-          <p>
+          <h2 id="medHeading" data-editable-key="medHeading" contenteditable="true">MEDICAL AUTHORIZATION</h2>
+          <p id="medP1" data-editable-key="medP1" contenteditable="true">
             I certify that I am/my child is in good physical and mental health and I have/my child has no special medical or physical conditions which would impede participation in this field trip.
           </p>
-          <p>
+          <p id="medP2" data-editable-key="medP2" contenteditable="true">
             I agree to disclose to BPS any medications and/or prescriptions which I/my child shall or should take at any time during the duration of the field trip.
           </p>
-          <p>
+          <p id="medP3" data-editable-key="medP3" contenteditable="true">
             In the event of serious illness or injury to my child/ward, I expressly consent by my signature to the administration of emergency medical care, if in the opinion of attending medical personnel, such action is advisable. Further, I authorize the chaperones listed to act on my behalf as parent/guardian of my child/ward while participating in the above described trip including the admittance to and release from a medical facility.
           </p>
 
           <!-- Medication Checkboxes -->
           <div style="padding-left: 10pt; margin: 4pt 0;">
             <div style="margin-bottom: 2.5pt; display: flex; align-items: center;">
-              <span id="boxMedDoesNot" class="form-checkbox">&nbsp;</span>
-              <span>My child <strong>DOES NOT</strong> require medication during this trip.</span>
+              <span id="boxMedDoesNot" class="form-checkbox cursor-pointer select-none" title="Click to toggle">&nbsp;</span>
+              <span id="medDoesNotText" data-editable-key="medDoesNotText" contenteditable="true">My child <strong>DOES NOT</strong> require medication during this trip.</span>
             </div>
             <div style="margin-bottom: 2.5pt; display: flex; align-items: center;">
-              <span id="boxMedDoes" class="form-checkbox">&nbsp;</span>
-              <span>My child <strong>DOES</strong> require medication during this authorized trip.</span>
+              <span id="boxMedDoes" class="form-checkbox cursor-pointer select-none" title="Click to toggle">&nbsp;</span>
+              <span id="medDoesText" data-editable-key="medDoesText" contenteditable="true">My child <strong>DOES</strong> require medication during this authorized trip.</span>
             </div>
           </div>
 
-          <p style="margin-bottom: 2pt;">
+          <p id="medInstructions" data-editable-key="medInstructions" contenteditable="true" style="margin-bottom: 2pt;">
             If you checked yes, please describe in the space below the type of medication and the required administration of this medication. If medication is taken on an as-needed basis, specify the symptoms or conditions when medication is to be taken and the time at which it may be given again.
           </p>
 
           <!-- Medication Description Lines -->
           <div id="prevMedLines" style="margin-bottom: 5pt;">
-            <div style="border-bottom: 1px solid #000; min-height: 12pt; padding: 0 3pt; font-weight: 600;" id="prevMedLine1">&nbsp;</div>
-            <div style="border-bottom: 1px solid #000; min-height: 12pt; padding: 0 3pt; font-weight: 600;" id="prevMedLine2">&nbsp;</div>
+            <div style="border-bottom: 1px solid #000; min-height: 12pt; padding: 0 3pt; font-weight: 600;" id="prevMedLine1" contenteditable="true">&nbsp;</div>
+            <div style="border-bottom: 1px solid #000; min-height: 12pt; padding: 0 3pt; font-weight: 600;" id="prevMedLine2" contenteditable="true">&nbsp;</div>
           </div>
         </div>
 
         <!-- PARENT / GUARDIAN PERMISSION & SIGNATURE BLOCK -->
         <div class="section-block">
-          <p style="font-style: italic; font-weight: 700; margin-bottom: 2.5pt;">
+          <p id="under18Notice" data-editable-key="under18Notice" contenteditable="true" style="font-style: italic; font-weight: 700; margin-bottom: 2.5pt;">
             If the applicant is under 18 years of age, the following statement must be read and signed by the student’s parent or legal guardian:
           </p>
-          <p>
+          <p id="parentCertP" data-editable-key="parentCertP" contenteditable="true">
             I certify that I am the parent and legal guardian of the applicant, that I have read and that I understand the above Agreement, and that I accept and will be bound by its terms and conditions on my own behalf and on behalf of the student.
           </p>
 
           <!-- Permission Student Name Line -->
           <div style="margin: 5pt 0;">
-            I give permission for:
+            <span id="permPrefix" data-editable-key="permPrefix" contenteditable="true">I give permission for:</span>
             <span style="display: inline-block; width: 220pt; text-align: center; vertical-align: top;">
-              <span id="prevStudentPerm" style="display: block; border-bottom: 1px solid #000; min-height: 11pt; font-weight: 600;">&nbsp;</span>
+              <span id="prevStudentPerm" data-sync-input="inputStudentName" contenteditable="true" style="display: block; border-bottom: 1px solid #000; min-height: 11pt; font-weight: 600;">&nbsp;</span>
               <span style="display: block; font-size: 8pt; line-height: 1.1;">(student)</span>
             </span>
-            to participate in all aspects of this trip.
+            <span id="permSuffix" data-editable-key="permSuffix" contenteditable="true">to participate in all aspects of this trip.</span>
           </div>
 
           <!-- Parent Signature & Date -->
           <div style="display: flex; align-items: flex-end; gap: 16pt; margin: 6pt 0 5pt 0;">
             <div style="flex: 1.7; display: flex; align-items: flex-end; gap: 4pt;">
-              <span style="white-space: nowrap;">Parent/Guardian Signature/s</span>
+              <span id="lblParentSig" data-editable-key="lblParentSig" contenteditable="true" style="white-space: nowrap;">Parent/Guardian Signature/s</span>
               <span style="flex: 1; border-bottom: 1px solid #000; height: 11pt;"></span>
             </div>
             <div style="flex: 0.7; display: flex; align-items: flex-end; gap: 4pt;">
-              <span style="white-space: nowrap;">Date</span>
+              <span id="lblParentDate" data-editable-key="lblParentDate" contenteditable="true" style="white-space: nowrap;">Date</span>
               <span style="flex: 1; border-bottom: 1px solid #000; height: 11pt;"></span>
             </div>
           </div>
 
           <!-- Parent/Guardian Contact Information -->
-          <p style="font-style: italic; font-weight: 700; margin: 4pt 0 3pt 0;">
+          <p id="parentInfoHeader" data-editable-key="parentInfoHeader" contenteditable="true" style="font-style: italic; font-weight: 700; margin: 4pt 0 3pt 0;">
             The parent/legal guardian must complete the information below: (Please print)
           </p>
 
-          <div style="space-y: 3pt;">
+          <div>
             <!-- Parent Name -->
             <div style="display: flex; align-items: flex-end; gap: 4pt; margin-bottom: 3pt;">
-              <span style="white-space: nowrap;">Parent/Guardian/s First and Last Name/s:</span>
-              <span id="prevParentName" class="fill-line" style="flex: 1;">&nbsp;</span>
+              <span id="lblParentName" data-editable-key="lblParentName" contenteditable="true" style="white-space: nowrap;">Parent/Guardian/s First and Last Name/s:</span>
+              <span id="prevParentName" data-sync-input="inputParentName" contenteditable="true" class="fill-line" style="flex: 1;">&nbsp;</span>
             </div>
 
             <!-- Address -->
             <div style="display: flex; align-items: flex-end; gap: 4pt; margin-bottom: 3pt;">
-              <span style="white-space: nowrap;">Address:</span>
-              <span id="prevAddress" class="fill-line" style="flex: 1;">&nbsp;</span>
+              <span id="lblAddress" data-editable-key="lblAddress" contenteditable="true" style="white-space: nowrap;">Address:</span>
+              <span id="prevAddress" data-sync-input="inputAddress" contenteditable="true" class="fill-line" style="flex: 1;">&nbsp;</span>
             </div>
 
             <!-- Telephones -->
             <div style="display: flex; align-items: flex-end; gap: 6pt; margin-bottom: 3pt;">
               <span style="white-space: nowrap;">Telephone: (Cell)</span>
-              <span id="prevPhoneCell" class="fill-line" style="flex: 1;">&nbsp;</span>
+              <span id="prevPhoneCell" data-sync-input="inputPhoneCell" contenteditable="true" class="fill-line" style="flex: 1;">&nbsp;</span>
               <span style="white-space: nowrap;">(Home)</span>
-              <span id="prevPhoneHome" class="fill-line" style="flex: 1;">&nbsp;</span>
+              <span id="prevPhoneHome" data-sync-input="inputPhoneHome" contenteditable="true" class="fill-line" style="flex: 1;">&nbsp;</span>
               <span style="white-space: nowrap;">(Work)</span>
-              <span id="prevPhoneWork" class="fill-line" style="flex: 1;">&nbsp;</span>
+              <span id="prevPhoneWork" data-sync-input="inputPhoneWork" contenteditable="true" class="fill-line" style="flex: 1;">&nbsp;</span>
             </div>
 
             <!-- Emergency Contact Name -->
             <div style="display: flex; align-items: flex-end; gap: 4pt; margin-bottom: 3pt;">
-              <span style="white-space: nowrap;"><strong>Emergency Contact’s</strong> First and Last Name (other than parent/guardians):</span>
-              <span id="prevEmergName" class="fill-line" style="flex: 1;">&nbsp;</span>
+              <span id="lblEmergName" data-editable-key="lblEmergName" contenteditable="true" style="white-space: nowrap;"><strong>Emergency Contact’s</strong> First and Last Name (other than parent/guardians):</span>
+              <span id="prevEmergName" data-sync-input="inputEmergName" contenteditable="true" class="fill-line" style="flex: 1;">&nbsp;</span>
             </div>
 
             <!-- Relationship & Emergency Phone -->
             <div style="display: flex; align-items: flex-end; gap: 6pt;">
               <span style="white-space: nowrap;">Relationship to Student:</span>
-              <span id="prevEmergRel" class="fill-line" style="flex: 0.9;">&nbsp;</span>
+              <span id="prevEmergRel" data-sync-input="inputEmergRel" contenteditable="true" class="fill-line" style="flex: 0.9;">&nbsp;</span>
               <span style="white-space: nowrap;">Emergency Contact’s Telephone #s:</span>
-              <span id="prevEmergPhone" class="fill-line" style="flex: 1.1;">&nbsp;</span>
+              <span id="prevEmergPhone" data-sync-input="inputEmergPhone" contenteditable="true" class="fill-line" style="flex: 1.1;">&nbsp;</span>
             </div>
           </div>
         </div>
@@ -660,7 +696,7 @@
   <div id="confirmModal" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-start gap-3">
-        <div class="w-9 h-9 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+        <div id="modalIconWrap" class="w-9 h-9 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
@@ -678,6 +714,8 @@
   </div>
 
   <script>
+    const STORAGE_KEY = 'bps_field_trip_permission_slip_v1';
+
     /**
      * Default values matching the original uploaded permission slip
      */
@@ -686,7 +724,7 @@
       date: "1/28/26   9 AM to 2 PM",
       destination: "STEMatch - RAPDev",
       purpose: "Museum Exploration",
-      activities: "Corporate visit: RapDev\n10:10 Company Introduction(s)\n10:30 Department visit breakouts (scavenger hunt/Bingo card)\n12:00 Wrap Up (Lunch)",
+      activities: "Cooperate visit: RapDev\n10:10 Company Introduction(s)\n10:30 Department visit breakouts (scavenger hunt/Bingo card)\n12:00 Wrap Up (Lunch)",
       supervision: "all_times",
       exceptions: "",
       transport: "Public Transit or School Bus",
@@ -700,8 +738,19 @@
       phoneWork: "",
       emergName: "",
       emergRel: "",
-      emergPhone: ""
+      emergPhone: "",
+      showHighlights: true,
+      customBlocks: {}
     };
+
+    // Capture original HTML of editable blocks in the preview so Clear Saved Data restores them
+    const DEFAULT_BLOCK_HTML = {};
+    document.querySelectorAll('[data-editable-key]').forEach(node => {
+      DEFAULT_BLOCK_HTML[node.dataset.editableKey] = node.innerHTML;
+    });
+
+    let pendingModalAction = null;
+    let saveIndicatorTimer = null;
 
     // DOM References
     const el = {
@@ -751,10 +800,12 @@
       prevEmergRel: document.getElementById('prevEmergRel'),
       prevEmergPhone: document.getElementById('prevEmergPhone'),
 
-      // Controls
+      // Controls & Status
+      saveStatusText: document.getElementById('saveStatusText'),
       toggleHighlights: document.getElementById('toggleHighlights'),
       btnPrint: document.getElementById('btnPrint'),
       btnReset: document.getElementById('btnReset'),
+      btnClearStorage: document.getElementById('btnClearStorage'),
       btnClear: document.getElementById('btnClear'),
 
       // Mobile tabs
@@ -765,22 +816,113 @@
 
       // Modal
       confirmModal: document.getElementById('confirmModal'),
+      modalTitle: document.getElementById('modalTitle'),
+      modalDesc: document.getElementById('modalDesc'),
       modalCancel: document.getElementById('modalCancel'),
       modalConfirm: document.getElementById('modalConfirm')
     };
 
     /**
-     * Updates the live document preview from current form input states
+     * Collects complete current state and persists it to localStorage
      */
-    function updatePreview() {
+    function saveToLocalStorage() {
       try {
+        const customBlocks = {};
+        document.querySelectorAll('[data-editable-key]').forEach(node => {
+          const key = node.dataset.editableKey;
+          if (node.innerHTML !== DEFAULT_BLOCK_HTML[key]) {
+            customBlocks[key] = node.innerHTML;
+          }
+        });
+
+        const state = {
+          school: el.inputSchool.value,
+          date: el.inputDate.value,
+          destination: el.inputDestination.value,
+          purpose: el.inputPurpose.value,
+          activities: el.inputActivities.value,
+          supervision: document.querySelector('input[name="supervisionOption"]:checked')?.value || "all_times",
+          exceptions: el.inputExceptions.value,
+          transport: el.inputTransport.value,
+          studentName: el.inputStudentName.value,
+          medOption: document.querySelector('input[name="medOption"]:checked')?.value || "none",
+          medDetails: el.inputMedDetails.value,
+          parentName: el.inputParentName.value,
+          address: el.inputAddress.value,
+          phoneCell: el.inputPhoneCell.value,
+          phoneHome: el.inputPhoneHome.value,
+          phoneWork: el.inputPhoneWork.value,
+          emergName: el.inputEmergName.value,
+          emergRel: el.inputEmergRel.value,
+          emergPhone: el.inputEmergPhone.value,
+          showHighlights: el.toggleHighlights.checked,
+          customBlocks
+        };
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+        if (el.saveStatusText) {
+          el.saveStatusText.textContent = "Saving...";
+          clearTimeout(saveIndicatorTimer);
+          saveIndicatorTimer = setTimeout(() => {
+            el.saveStatusText.textContent = "Saved";
+          }, 400);
+        }
+      } catch (err) {
+        console.error("Failed to save to localStorage:", err);
+      }
+    }
+
+    /**
+     * Loads saved state from localStorage if available
+     */
+    function loadFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          applyFormData(DEFAULT_DATA, false);
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        const merged = {
+          ...DEFAULT_DATA,
+          ...parsed,
+          customBlocks: parsed.customBlocks || {}
+        };
+        applyFormData(merged, false);
+      } catch (err) {
+        console.error("Failed to load from localStorage:", err);
+        applyFormData(DEFAULT_DATA, false);
+      }
+    }
+
+    /**
+     * Updates the live document preview from current form input states
+     * Skips overwriting whichever preview node currently has user focus
+     */
+    function updatePreview(shouldSave = true) {
+      try {
+        const activeEl = document.activeElement;
+
         // Trip Details
-        el.prevSchool.textContent = el.inputSchool.value || "\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0";
-        el.prevDate.textContent = el.inputDate.value || "\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0";
-        el.prevDestination.textContent = el.inputDestination.value || "\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0";
-        el.prevPurpose.textContent = el.inputPurpose.value || "\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0";
-        el.prevActivities.textContent = el.inputActivities.value || "\u00A0";
-        el.prevTransport.textContent = el.inputTransport.value || "____________________";
+        if (activeEl !== el.prevSchool) {
+          el.prevSchool.textContent = el.inputSchool.value || "\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0";
+        }
+        if (activeEl !== el.prevDate) {
+          el.prevDate.textContent = el.inputDate.value || "\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0";
+        }
+        if (activeEl !== el.prevDestination) {
+          el.prevDestination.textContent = el.inputDestination.value || "\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0";
+        }
+        if (activeEl !== el.prevPurpose) {
+          el.prevPurpose.textContent = el.inputPurpose.value || "\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0";
+        }
+        if (activeEl !== el.prevActivities) {
+          el.prevActivities.textContent = el.inputActivities.value || "\u00A0";
+        }
+        if (activeEl !== el.prevTransport) {
+          el.prevTransport.textContent = el.inputTransport.value || "____________________";
+        }
 
         // Supervision Radio Buttons
         const supVal = document.querySelector('input[name="supervisionOption"]:checked')?.value || "all_times";
@@ -788,18 +930,26 @@
           el.boxSupAll.textContent = "X";
           el.boxSupExc.innerHTML = "&nbsp;";
           el.exceptionsInputWrapper.classList.add('hidden');
-          el.prevExceptions.textContent = "";
+          if (activeEl !== el.prevExceptions) {
+            el.prevExceptions.textContent = "";
+          }
         } else {
           el.boxSupAll.innerHTML = "&nbsp;";
           el.boxSupExc.textContent = "X";
           el.exceptionsInputWrapper.classList.remove('hidden');
-          el.prevExceptions.textContent = el.inputExceptions.value ? ` ${el.inputExceptions.value}` : "";
+          if (activeEl !== el.prevExceptions) {
+            el.prevExceptions.textContent = el.inputExceptions.value ? ` ${el.inputExceptions.value}` : "";
+          }
         }
 
         // Student Name (updates both top table and bottom permission line)
         const sName = el.inputStudentName.value.trim();
-        el.prevStudentTop.textContent = sName;
-        el.prevStudentPerm.innerHTML = sName ? escapeHtml(sName) : "&nbsp;";
+        if (activeEl !== el.prevStudentTop) {
+          el.prevStudentTop.textContent = sName;
+        }
+        if (activeEl !== el.prevStudentPerm) {
+          el.prevStudentPerm.innerHTML = sName ? escapeHtml(sName) : "&nbsp;";
+        }
 
         // Medication Option
         const medVal = document.querySelector('input[name="medOption"]:checked')?.value || "none";
@@ -818,32 +968,37 @@
         }
 
         // Medication Description Lines
-        const medText = medVal === "does" ? el.inputMedDetails.value.trim() : "";
-        if (medText) {
-          // Split across two lines cleanly if lengthy
-          if (medText.length > 85) {
-            const splitIdx = medText.lastIndexOf(' ', 85);
-            const cut = splitIdx > 40 ? splitIdx : 85;
-            el.prevMedLine1.textContent = medText.slice(0, cut);
-            el.prevMedLine2.textContent = medText.slice(cut).trim();
+        if (activeEl !== el.prevMedLine1 && activeEl !== el.prevMedLine2) {
+          const medText = medVal === "does" ? el.inputMedDetails.value.trim() : "";
+          if (medText) {
+            if (medText.length > 85) {
+              const splitIdx = medText.lastIndexOf(' ', 85);
+              const cut = splitIdx > 40 ? splitIdx : 85;
+              el.prevMedLine1.textContent = medText.slice(0, cut);
+              el.prevMedLine2.textContent = medText.slice(cut).trim();
+            } else {
+              el.prevMedLine1.textContent = medText;
+              el.prevMedLine2.innerHTML = "&nbsp;";
+            }
           } else {
-            el.prevMedLine1.textContent = medText;
+            el.prevMedLine1.innerHTML = "&nbsp;";
             el.prevMedLine2.innerHTML = "&nbsp;";
           }
-        } else {
-          el.prevMedLine1.innerHTML = "&nbsp;";
-          el.prevMedLine2.innerHTML = "&nbsp;";
         }
 
         // Parent / Guardian Optional Pre-Fill Fields
-        setFillLine(el.prevParentName, el.inputParentName.value);
-        setFillLine(el.prevAddress, el.inputAddress.value);
-        setFillLine(el.prevPhoneCell, el.inputPhoneCell.value);
-        setFillLine(el.prevPhoneHome, el.inputPhoneHome.value);
-        setFillLine(el.prevPhoneWork, el.inputPhoneWork.value);
-        setFillLine(el.prevEmergName, el.inputEmergName.value);
-        setFillLine(el.prevEmergRel, el.inputEmergRel.value);
-        setFillLine(el.prevEmergPhone, el.inputEmergPhone.value);
+        if (activeEl !== el.prevParentName) setFillLine(el.prevParentName, el.inputParentName.value);
+        if (activeEl !== el.prevAddress) setFillLine(el.prevAddress, el.inputAddress.value);
+        if (activeEl !== el.prevPhoneCell) setFillLine(el.prevPhoneCell, el.inputPhoneCell.value);
+        if (activeEl !== el.prevPhoneHome) setFillLine(el.prevPhoneHome, el.inputPhoneHome.value);
+        if (activeEl !== el.prevPhoneWork) setFillLine(el.prevPhoneWork, el.inputPhoneWork.value);
+        if (activeEl !== el.prevEmergName) setFillLine(el.prevEmergName, el.inputEmergName.value);
+        if (activeEl !== el.prevEmergRel) setFillLine(el.prevEmergRel, el.inputEmergRel.value);
+        if (activeEl !== el.prevEmergPhone) setFillLine(el.prevEmergPhone, el.inputEmergPhone.value);
+
+        if (shouldSave) {
+          saveToLocalStorage();
+        }
       } catch (err) {
         console.error("Preview update error:", err);
       }
@@ -868,41 +1023,170 @@
     }
 
     /**
-     * Populates inputs with a given data object
+     * Populates inputs and editable blocks with a given data object
      */
-    function applyFormData(data) {
-      el.inputSchool.value = data.school;
-      el.inputDate.value = data.date;
-      el.inputDestination.value = data.destination;
-      el.inputPurpose.value = data.purpose;
-      el.inputActivities.value = data.activities;
-      el.inputExceptions.value = data.exceptions;
-      el.inputTransport.value = data.transport;
-      el.inputStudentName.value = data.studentName;
-      el.inputMedDetails.value = data.medDetails;
-      el.inputParentName.value = data.parentName;
-      el.inputAddress.value = data.address;
-      el.inputPhoneCell.value = data.phoneCell;
-      el.inputPhoneHome.value = data.phoneHome;
-      el.inputPhoneWork.value = data.phoneWork;
-      el.inputEmergName.value = data.emergName;
-      el.inputEmergRel.value = data.emergRel;
-      el.inputEmergPhone.value = data.emergPhone;
+    function applyFormData(data, shouldSave = true) {
+      el.inputSchool.value = data.school ?? "";
+      el.inputDate.value = data.date ?? "";
+      el.inputDestination.value = data.destination ?? "";
+      el.inputPurpose.value = data.purpose ?? "";
+      el.inputActivities.value = data.activities ?? "";
+      el.inputExceptions.value = data.exceptions ?? "";
+      el.inputTransport.value = data.transport ?? "";
+      el.inputStudentName.value = data.studentName ?? "";
+      el.inputMedDetails.value = data.medDetails ?? "";
+      el.inputParentName.value = data.parentName ?? "";
+      el.inputAddress.value = data.address ?? "";
+      el.inputPhoneCell.value = data.phoneCell ?? "";
+      el.inputPhoneHome.value = data.phoneHome ?? "";
+      el.inputPhoneWork.value = data.phoneWork ?? "";
+      el.inputEmergName.value = data.emergName ?? "";
+      el.inputEmergRel.value = data.emergRel ?? "";
+      el.inputEmergPhone.value = data.emergPhone ?? "";
 
-      const supRadio = document.querySelector(`input[name="supervisionOption"][value="${data.supervision}"]`);
+      const supRadio = document.querySelector(`input[name="supervisionOption"][value="${data.supervision || 'all_times'}"]`);
       if (supRadio) supRadio.checked = true;
 
-      const medRadio = document.querySelector(`input[name="medOption"][value="${data.medOption}"]`);
+      const medRadio = document.querySelector(`input[name="medOption"][value="${data.medOption || 'none'}"]`);
       if (medRadio) medRadio.checked = true;
 
-      updatePreview();
+      // Highlight toggle state
+      const showHl = data.showHighlights !== undefined ? data.showHighlights : true;
+      el.toggleHighlights.checked = showHl;
+      if (showHl) {
+        el.documentSheet.classList.remove('no-highlight');
+      } else {
+        el.documentSheet.classList.add('no-highlight');
+      }
+
+      // Restore custom inline document text edits or reset to original wording
+      const blocks = data.customBlocks || {};
+      document.querySelectorAll('[data-editable-key]').forEach(node => {
+        const key = node.dataset.editableKey;
+        if (blocks[key] !== undefined) {
+          node.innerHTML = blocks[key];
+        } else if (DEFAULT_BLOCK_HTML[key] !== undefined) {
+          node.innerHTML = DEFAULT_BLOCK_HTML[key];
+        }
+      });
+
+      updatePreview(shouldSave);
     }
 
-    // Attach real-time listeners to all inputs
+    // Attach real-time listeners to all sidebar inputs
     const allInputs = document.querySelectorAll('#editorPanel input, #editorPanel textarea');
     allInputs.forEach(input => {
-      input.addEventListener('input', updatePreview);
-      input.addEventListener('change', updatePreview);
+      input.addEventListener('input', () => updatePreview(true));
+      input.addEventListener('change', () => updatePreview(true));
+    });
+
+    // Two-way sync when typing directly inside synced fields in the right-hand preview
+    document.querySelectorAll('[data-sync-input]').forEach(previewNode => {
+      previewNode.addEventListener('input', () => {
+        const targetInputId = previewNode.dataset.syncInput;
+        const targetInput = document.getElementById(targetInputId);
+        // Clean non-breaking spaces used for blank placeholder lines
+        const cleanText = previewNode.innerText.replace(/\u00A0/g, ' ').trim();
+
+        if (targetInput) {
+          targetInput.value = previewNode.id === 'prevActivities'
+            ? previewNode.innerText.replace(/\u00A0/g, ' ')
+            : cleanText;
+        }
+
+        // Keep top & bottom student name fields synchronized
+        if (targetInputId === 'inputStudentName') {
+          if (previewNode !== el.prevStudentTop) {
+            el.prevStudentTop.textContent = cleanText;
+          }
+          if (previewNode !== el.prevStudentPerm) {
+            el.prevStudentPerm.innerHTML = cleanText ? escapeHtml(cleanText) : "&nbsp;";
+          }
+        }
+
+        // If typing in exceptions inline, auto-select exceptions radio button
+        if (targetInputId === 'inputExceptions' && cleanText) {
+          const excRadio = document.querySelector('input[name="supervisionOption"][value="exceptions"]');
+          if (excRadio && !excRadio.checked) {
+            excRadio.checked = true;
+            el.boxSupAll.innerHTML = "&nbsp;";
+            el.boxSupExc.textContent = "X";
+            el.exceptionsInputWrapper.classList.remove('hidden');
+          }
+        }
+
+        saveToLocalStorage();
+      });
+
+      // Restore non-breaking space on blur if emptied so underline stays visible
+      previewNode.addEventListener('blur', () => {
+        updatePreview(true);
+      });
+    });
+
+    // Sync inline medication lines back to sidebar medication textarea & localStorage
+    [el.prevMedLine1, el.prevMedLine2].forEach(medLine => {
+      medLine.addEventListener('input', () => {
+        const l1 = el.prevMedLine1.innerText.replace(/\u00A0/g, ' ').trim();
+        const l2 = el.prevMedLine2.innerText.replace(/\u00A0/g, ' ').trim();
+        const combined = [l1, l2].filter(Boolean).join(' ');
+        el.inputMedDetails.value = combined;
+
+        if (combined) {
+          const doesRadio = document.querySelector('input[name="medOption"][value="does"]');
+          if (doesRadio && !doesRadio.checked) {
+            doesRadio.checked = true;
+            el.boxMedDoesNot.innerHTML = "&nbsp;";
+            el.boxMedDoes.textContent = "X";
+            el.medDetailsWrapper.classList.remove('hidden');
+          }
+        }
+        saveToLocalStorage();
+      });
+    });
+
+    // Save any direct edits made to general document headings, paragraphs, or labels
+    document.querySelectorAll('[data-editable-key]').forEach(node => {
+      node.addEventListener('input', () => {
+        saveToLocalStorage();
+      });
+    });
+
+    // Clickable checkboxes directly inside the preview document
+    el.boxSupAll.addEventListener('click', () => {
+      const radio = document.querySelector('input[name="supervisionOption"][value="all_times"]');
+      if (radio) {
+        radio.checked = true;
+        updatePreview(true);
+      }
+    });
+
+    el.boxSupExc.addEventListener('click', () => {
+      const radio = document.querySelector('input[name="supervisionOption"][value="exceptions"]');
+      if (radio) {
+        radio.checked = true;
+        updatePreview(true);
+      }
+    });
+
+    el.boxMedDoesNot.addEventListener('click', () => {
+      const current = document.querySelector('input[name="medOption"]:checked')?.value;
+      const nextVal = current === 'does_not' ? 'none' : 'does_not';
+      const radio = document.querySelector(`input[name="medOption"][value="${nextVal}"]`);
+      if (radio) {
+        radio.checked = true;
+        updatePreview(true);
+      }
+    });
+
+    el.boxMedDoes.addEventListener('click', () => {
+      const current = document.querySelector('input[name="medOption"]:checked')?.value;
+      const nextVal = current === 'does' ? 'none' : 'does';
+      const radio = document.querySelector(`input[name="medOption"][value="${nextVal}"]`);
+      if (radio) {
+        radio.checked = true;
+        updatePreview(true);
+      }
     });
 
     // Toggle Highlight Visibility on Preview
@@ -912,6 +1196,7 @@
       } else {
         el.documentSheet.classList.add('no-highlight');
       }
+      saveToLocalStorage();
     });
 
     // Print / Save as PDF Button
@@ -921,42 +1206,76 @@
 
     // Reset to Original Sample Button
     el.btnReset.addEventListener('click', () => {
-      applyFormData(DEFAULT_DATA);
+      applyFormData(DEFAULT_DATA, true);
+    });
+
+    // Clear Saved Data (Local Storage) Button with Confirmation Modal
+    el.btnClearStorage.addEventListener('click', () => {
+      pendingModalAction = 'clear_storage';
+      el.modalTitle.textContent = "Clear saved browser data?";
+      el.modalDesc.textContent = "This will delete your saved data from localStorage and restore the original default permission slip.";
+      el.modalConfirm.textContent = "Clear Saved Data";
+      el.confirmModal.classList.remove('hidden');
+      el.confirmModal.classList.add('flex');
     });
 
     // Clear Form Button with Custom Confirmation Modal
     el.btnClear.addEventListener('click', () => {
+      pendingModalAction = 'clear_form';
+      el.modalTitle.textContent = "Clear all form fields?";
+      el.modalDesc.textContent = "This will empty all editable fields so you can start from a blank permission slip.";
+      el.modalConfirm.textContent = "Clear Form";
       el.confirmModal.classList.remove('hidden');
       el.confirmModal.classList.add('flex');
     });
 
     el.modalCancel.addEventListener('click', () => {
+      pendingModalAction = null;
       el.confirmModal.classList.add('hidden');
       el.confirmModal.classList.remove('flex');
     });
 
     el.modalConfirm.addEventListener('click', () => {
-      applyFormData({
-        school: "",
-        date: "",
-        destination: "",
-        purpose: "",
-        activities: "",
-        supervision: "all_times",
-        exceptions: "",
-        transport: "",
-        studentName: "",
-        medOption: "none",
-        medDetails: "",
-        parentName: "",
-        address: "",
-        phoneCell: "",
-        phoneHome: "",
-        phoneWork: "",
-        emergName: "",
-        emergRel: "",
-        emergPhone: ""
-      });
+      if (pendingModalAction === 'clear_storage') {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (err) {
+          console.error("Error clearing localStorage:", err);
+        }
+        applyFormData(DEFAULT_DATA, false);
+        if (el.saveStatusText) {
+          el.saveStatusText.textContent = "Cleared";
+          setTimeout(() => {
+            el.saveStatusText.textContent = "Saved";
+          }, 1200);
+        }
+      } else if (pendingModalAction === 'clear_form') {
+        applyFormData({
+          school: "",
+          date: "",
+          destination: "",
+          purpose: "",
+          activities: "",
+          supervision: "all_times",
+          exceptions: "",
+          transport: "",
+          studentName: "",
+          medOption: "none",
+          medDetails: "",
+          parentName: "",
+          address: "",
+          phoneCell: "",
+          phoneHome: "",
+          phoneWork: "",
+          emergName: "",
+          emergRel: "",
+          emergPhone: "",
+          showHighlights: el.toggleHighlights.checked,
+          customBlocks: {}
+        }, true);
+      }
+
+      pendingModalAction = null;
       el.confirmModal.classList.add('hidden');
       el.confirmModal.classList.remove('flex');
     });
@@ -987,9 +1306,9 @@
       }
     });
 
-    // Initialize preview on load
+    // Load saved state from localStorage on startup
     window.addEventListener('DOMContentLoaded', () => {
-      updatePreview();
+      loadFromLocalStorage();
     });
   </script>
 </body>
