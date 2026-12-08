@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parental Authorization for Day Field Trip — BPS Permission Slip Generator</title>
+  <!-- Tailwind CSS for the interactive editor UI -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter for UI, Liberation Serif / Times-style serif for official document feel -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Base UI Font */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Official Formal Document Styling */
+    .permission-sheet {
+      font-family: 'Source Serif 4', 'Times New Roman', Times, serif;
+      color: #000000;
+      background: #ffffff;
+      width: 8.5in;
+      min-height: 11in;
+      padding: 0.36in 0.48in;
+      box-sizing: border-box;
+      font-size: 9.2pt;
+      line-height: 1.24;
+    }
+
+    .permission-sheet h1 {
+      font-size: 13.5pt;
+      font-weight: 700;
+      text-align: center;
+      margin: 0 0 6pt 0;
+      letter-spacing: 0.01em;
+    }
+
+    .permission-sheet h2 {
+      font-size: 9.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin: 6pt 0 2.5pt 0;
+      letter-spacing: 0.01em;
+    }
+
+    .permission-sheet p {
+      margin: 0 0 4pt 0;
+      text-align: left;
+    }
+
+    /* Formal Header Grid Table */
+    .trip-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 5pt;
+      font-size: 9.3pt;
+    }
+
+    .trip-table td {
+      border: 1px solid #000000;
+      padding: 3.5pt 5pt;
+      vertical-align: top;
+    }
+
+    /* Highlight badge for dynamic fields in screen mode (hidden in print) */
+    .highlight-preview {
+      background-color: #fef9c3;
+      border-bottom: 1px dotted #ca8a04;
+      padding: 0 2px;
+      border-radius: 2px;
+      transition: background-color 0.2s ease;
+    }
+
+    .no-highlight .highlight-preview {
+      background-color: transparent;
+      border-bottom: none;
+      padding: 0;
+    }
+
+    /* Custom Checkbox Box for authentic form look */
+    .form-checkbox {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 10pt;
+      height: 10pt;
+      border: 1px solid #000000;
+      font-size: 8.5pt;
+      font-weight: 700;
+      line-height: 1;
+      margin-right: 4pt;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    /* Fill-in Underline Fields */
+    .fill-line {
+      display: inline-block;
+      border-bottom: 1px solid #000000;
+      min-height: 11pt;
+      padding: 0 4pt;
+      vertical-align: baseline;
+      font-weight: 600;
+    }
+
+    .section-block {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Custom Scrollbar for Sidebar */
+    .sidebar-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .sidebar-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .sidebar-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .sidebar-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Print & Export to PDF Styles */
+    @media print {
+      @page {
+        size: letter portrait;
+        margin: 0.3in 0.4in;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .print-container {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+        width: 100% !important;
+      }
+
+      .permission-sheet {
+        width: 100% !important;
+        min-height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        font-size: 9.1pt !important;
+        line-height: 1.22 !important;
+      }
+
+      /* Remove yellow editor highlights when printing / exporting PDF */
+      .highlight-preview {
+        background-color: transparent !important;
+        border-bottom: none !important;
+        padding: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 h-screen flex flex-col overflow-hidden">
+
+  <!-- Top Application Header (Hidden on Print) -->
+  <header class="no-print bg-white border-b border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm z-20 shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-blue-700 text-white flex items-center justify-center shadow-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Field Trip Permission Slip Builder</h1>
+        <p class="text-xs text-slate-500 hidden sm:block">Edit highlighted trip details on the left &bull; Live print-ready form on the right</p>
+      </div>
+    </div>
+
+    <!-- Action Toolbar -->
+    <div class="flex flex-wrap items-center gap-2">
+      <!-- Toggle Highlight Indicator on Preview -->
+      <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200/70 px-3 py-2 rounded-lg cursor-pointer transition select-none">
+        <input type="checkbox" id="toggleHighlights" checked class="rounded text-blue-600 focus:ring-blue-500" />
+        <span>Show Field Highlights</span>
+      </label>
+
+      <button type="button" id="btnReset" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 active:bg-slate-100 transition shadow-xs">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        Reset Sample
+      </button>
+
+      <button type="button" id="btnClear" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-lg hover:bg-rose-100 transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+        Clear Form
+      </button>
+
+      <button type="button" id="btnPrint" class="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-blue-700 rounded-lg hover:bg-blue-800 active:bg-blue-900 transition shadow-sm cursor-pointer">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        Print / Save as PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Tab Switcher (Visible only on small screens) -->
+  <div class="no-print flex lg:hidden bg-white border-b border-slate-200 px-3 py-2 gap-2 shrink-0">
+    <button type="button" id="tabEdit" class="flex-1 py-2 text-xs font-semibold rounded-lg bg-blue-50 text-blue-700 border border-blue-200">
+      1. Edit Trip Details
+    </button>
+    <button type="button" id="tabPreview" class="flex-1 py-2 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 border border-transparent">
+      2. Preview & Print Form
+    </button>
+  </div>
+
+  <!-- Main Split-Screen Workspace -->
+  <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+    <!-- LEFT SIDEBAR: Interactive Form Editor (Hidden on Print) -->
+    <aside id="editorPanel" class="no-print w-full lg:w-[410px] xl:w-[450px] bg-white border-r border-slate-200 flex flex-col h-full overflow-hidden shrink-0">
+      <div class="sidebar-scroll flex-1 overflow-y-auto p-4 sm:p-5 space-y-6">
+
+        <!-- Helper Banner -->
+        <div class="bg-amber-50 border border-amber-200/80 rounded-xl p-3 text-xs text-amber-900 flex items-start gap-2.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <div>
+            <span class="font-semibold">Tip:</span> Fields highlighted in yellow on the preview update live as you type. Highlights automatically disappear when printing or saving as PDF.
+          </div>
+        </div>
+
+        <!-- Section 1: Highlighted Trip Information -->
+        <section class="space-y-3.5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-blue-700">1. Trip Details (Highlighted)</h2>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Teacher / Organizer</span>
+          </div>
+
+          <!-- School Name -->
+          <div>
+            <label for="inputSchool" class="block text-xs font-semibold text-slate-700 mb-1">School Name</label>
+            <input type="text" id="inputSchool" value="Murphy K - 8" placeholder="e.g. Murphy K - 8"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition" />
+          </div>
+
+          <!-- Date(s) & Time of Trip -->
+          <div>
+            <label for="inputDate" class="block text-xs font-semibold text-slate-700 mb-1">Date(s) &amp; Time of Trip</label>
+            <input type="text" id="inputDate" value="1/28/26   9 AM to 2 PM" placeholder="e.g. 1/28/26   9 AM to 2 PM"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition" />
+          </div>
+
+          <!-- Destination -->
+          <div>
+            <label for="inputDestination" class="block text-xs font-semibold text-slate-700 mb-1">Destination</label>
+            <input type="text" id="inputDestination" value="STEMatch - RAPDev" placeholder="e.g. STEMatch - RAPDev"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition" />
+          </div>
+
+          <!-- Purpose(s) -->
+          <div>
+            <label for="inputPurpose" class="block text-xs font-semibold text-slate-700 mb-1">Purpose(s)</label>
+            <input type="text" id="inputPurpose" value="Museum Exploration" placeholder="e.g. Museum Exploration"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition" />
+          </div>
+
+          <!-- List of Activities -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="inputActivities" class="block text-xs font-semibold text-slate-700">List of Activities</label>
+              <span class="text-[11px] text-slate-400">Supports multiple lines</span>
+            </div>
+            <textarea id="inputActivities" rows="4" placeholder="Enter schedule and activities..."
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition leading-relaxed">Corporate visit: RapDev
+10:10 Company Introduction(s)
+10:30 Department visit breakouts (scavenger hunt/Bingo card)
+12:00 Wrap Up (Lunch)</textarea>
+          </div>
+
+          <!-- Supervision Options -->
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 space-y-2.5">
+            <label class="block text-xs font-semibold text-slate-700">Supervision (Check One)</label>
+
+            <label class="flex items-start gap-2.5 cursor-pointer text-xs text-slate-700">
+              <input type="radio" name="supervisionOption" value="all_times" checked class="mt-0.5 text-blue-600 focus:ring-blue-500" />
+              <span>Students will be directly supervised by adult chaperones on this trip at all times.</span>
+            </label>
+
+            <label class="flex items-start gap-2.5 cursor-pointer text-xs text-slate-700">
+              <input type="radio" name="supervisionOption" value="exceptions" class="mt-0.5 text-blue-600 focus:ring-blue-500" />
+              <span>Students will be directly supervised by adult chaperones on this trip with the following exceptions:</span>
+            </label>
+
+            <div id="exceptionsInputWrapper" class="hidden pl-6">
+              <input type="text" id="inputExceptions" placeholder="Specify supervision exceptions..."
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-500 outline-none" />
+            </div>
+          </div>
+
+          <!-- Transportation Method -->
+          <div>
+            <label for="inputTransport" class="block text-xs font-semibold text-slate-700 mb-1">Transportation Method</label>
+            <input type="text" id="inputTransport" value="Public Transit or School Bus" placeholder="e.g. Public Transit or School Bus"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition" />
+          </div>
+        </section>
+
+        <!-- Section 2: Optional Student & Parent Pre-Fill -->
+        <section class="space-y-3.5 pt-2">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">2. Student &amp; Parent Info (Optional)</h2>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Leave blank to hand-write</span>
+          </div>
+
+          <!-- Student Name -->
+          <div>
+            <label for="inputStudentName" class="block text-xs font-semibold text-slate-700 mb-1">Student Name</label>
+            <input type="text" id="inputStudentName" value="" placeholder="Leave blank for blank line on printout"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition" />
+          </div>
+
+          <!-- Medication Selection -->
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 space-y-2">
+            <label class="block text-xs font-semibold text-slate-700">Medication Authorization</label>
+            <div class="flex flex-wrap gap-3 text-xs">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="radio" name="medOption" value="none" checked class="text-blue-600" />
+                <span>Unchecked (Blank)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="radio" name="medOption" value="does_not" class="text-blue-600" />
+                <span>DOES NOT require</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="radio" name="medOption" value="does" class="text-blue-600" />
+                <span>DOES require</span>
+              </label>
+            </div>
+            <div id="medDetailsWrapper" class="hidden pt-1">
+              <textarea id="inputMedDetails" rows="2" placeholder="Describe medication type, dosage, symptoms, and timing..."
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-500 outline-none"></textarea>
+            </div>
+          </div>
+
+          <!-- Parent/Guardian Name(s) -->
+          <div>
+            <label for="inputParentName" class="block text-xs font-semibold text-slate-700 mb-1">Parent/Guardian/s First and Last Name/s</label>
+            <input type="text" id="inputParentName" value="" placeholder="Optional pre-fill"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 outline-none transition" />
+          </div>
+
+          <!-- Address -->
+          <div>
+            <label for="inputAddress" class="block text-xs font-semibold text-slate-700 mb-1">Address</label>
+            <input type="text" id="inputAddress" value="" placeholder="Optional pre-fill"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 outline-none transition" />
+          </div>
+
+          <!-- Telephone Numbers -->
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="inputPhoneCell" class="block text-[11px] font-semibold text-slate-700 mb-1">Cell Phone</label>
+              <input type="text" id="inputPhoneCell" value="" placeholder="(617) ..."
+                class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-500 outline-none" />
+            </div>
+            <div>
+              <label for="inputPhoneHome" class="block text-[11px] font-semibold text-slate-700 mb-1">Home Phone</label>
+              <input type="text" id="inputPhoneHome" value="" placeholder="(617) ..."
+                class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-500 outline-none" />
+            </div>
+            <div>
+              <label for="inputPhoneWork" class="block text-[11px] font-semibold text-slate-700 mb-1">Work Phone</label>
+              <input type="text" id="inputPhoneWork" value="" placeholder="(617) ..."
+                class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-500 outline-none" />
+            </div>
+          </div>
+
+          <!-- Emergency Contact -->
+          <div class="space-y-2.5 pt-1">
+            <div>
+              <label for="inputEmergName" class="block text-xs font-semibold text-slate-700 mb-1">Emergency Contact Name (Other than Parent)</label>
+              <input type="text" id="inputEmergName" value="" placeholder="Optional pre-fill"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 outline-none transition" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="inputEmergRel" class="block text-xs font-semibold text-slate-700 mb-1">Relationship</label>
+                <input type="text" id="inputEmergRel" value="" placeholder="e.g. Aunt, Uncle"
+                  class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-500 outline-none" />
+              </div>
+              <div>
+                <label for="inputEmergPhone" class="block text-xs font-semibold text-slate-700 mb-1">Emergency Phone #s</label>
+                <input type="text" id="inputEmergPhone" value="" placeholder="(617) ..."
+                  class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-500 outline-none" />
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- Bottom Print CTA inside Sidebar -->
+        <div class="pt-3 pb-4">
+          <button type="button" onclick="window.print()" class="w-full py-2.5 px-4 bg-blue-700 hover:bg-blue-800 text-white font-semibold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Print Permission Slip / Save PDF
+          </button>
+          <p class="text-[11px] text-center text-slate-400 mt-1.5">In the print dialog, choose <strong>"Save as PDF"</strong> to export a PDF file.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT PANE: Live Print-Ready Document Preview -->
+    <main id="previewPanel" class="print-container flex-1 bg-slate-200/80 overflow-auto p-4 sm:p-8 flex justify-center items-start">
+
+      <!-- 8.5" x 11" Standard Letter Sheet -->
+      <article id="documentSheet" class="permission-sheet shadow-xl rounded-sm">
+
+        <!-- Document Title -->
+        <h1>Parental Authorization for Day Field Trip</h1>
+
+        <!-- Header Grid Table -->
+        <table class="trip-table">
+          <tbody>
+            <tr>
+              <td style="width: 54%;">
+                <strong>School Name:</strong>&nbsp;
+                <span id="prevSchool" class="highlight-preview font-semibold">Murphy K - 8</span>
+              </td>
+              <td style="width: 46%;">
+                <strong>Student Name:</strong>&nbsp;
+                <span id="prevStudentTop" class="font-semibold"></span>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <strong>Date(s) of Trip:</strong>&nbsp;
+                <span id="prevDate" class="highlight-preview font-semibold">1/28/26&nbsp;&nbsp;&nbsp;9 AM to 2 PM</span>
+              </td>
+              <td>
+                <strong>Destination:</strong>&nbsp;
+                <span id="prevDestination" class="highlight-preview font-semibold">STEMatch - RAPDev</span>
+              </td>
+            </tr>
+            <tr>
+              <td colspan="2">
+                <strong>Purpose(s):</strong>&nbsp;
+                <span id="prevPurpose" class="highlight-preview font-semibold">Museum Exploration</span>
+              </td>
+            </tr>
+            <tr>
+              <td colspan="2">
+                <div style="display: flex; align-items: flex-start; gap: 4pt;">
+                  <strong style="white-space: nowrap;">List of Activities:</strong>
+                  <div id="prevActivities" class="highlight-preview font-semibold" style="white-space: pre-line;">Corporate visit: RapDev
+10:10 Company Introduction(s)
+10:30 Department visit breakouts (scavenger hunt/Bingo card)
+12:00 Wrap Up (Lunch)</div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Supervision & Transportation Block -->
+        <div class="section-block" style="margin-bottom: 5pt;">
+          <div style="margin-bottom: 2.5pt;">
+            <strong>Supervision:</strong> <em>(Check One)</em>
+          </div>
+          <div style="padding-left: 10pt; margin-bottom: 2pt; display: flex; align-items: flex-start;">
+            <span id="boxSupAll" class="form-checkbox highlight-preview">X</span>
+            <span>Students will be directly supervised by adult chaperones on this trip at all times.</span>
+          </div>
+          <div style="padding-left: 10pt; margin-bottom: 3pt; display: flex; align-items: flex-start;">
+            <span id="boxSupExc" class="form-checkbox highlight-preview">&nbsp;</span>
+            <span>
+              Students will be directly supervised by adult chaperones on this trip with the following exceptions:
+              <span id="prevExceptions" class="highlight-preview font-semibold"></span>
+            </span>
+          </div>
+          <div>
+            Students will be transported by <span id="prevTransport" class="highlight-preview font-semibold">Public Transit or School Bus</span>.
+          </div>
+        </div>
+
+        <!-- AUTHORIZATION AND ACKNOWLEDGMENT OF RISKS -->
+        <div class="section-block">
+          <h2>AUTHORIZATION AND ACKNOWLEDGMENT OF RISKS</h2>
+          <p>
+            I understand that my/my child’s participation in this field trip is voluntary and may expose me/my child to some risk(s). I have read and understand the description of the field trip (on the front page of this form) and authorize myself/my child to participate in the planned components of the field trip.
+          </p>
+          <p>
+            I assume full responsibility for any risk of personal or property damages arising out of or related to my/my child’s participation in this field trip, including any acts of negligence or otherwise from the moment that my student is under BPS supervision and throughout the duration of the trip. I further agree to indemnify and to hold harmless BPS and any of the individuals and other organizations associated with BPS in this field trip from any claim or liability arising out of my/my child’s participation in this field trip.
+          </p>
+          <p>
+            I also understand that participation in the field trip will involve activities off of school property; therefore, neither the Boston Public Schools, nor its employees nor volunteers, will have any responsibility for the condition and use of any non-school property.
+          </p>
+          <p>
+            I understand that BPS is not responsible for my/my child’s supervision during such periods of time when I/my child may be absent from a BPS supervised activity. Such occasions are noted in the “Supervision” section in this agreement.
+          </p>
+          <p>
+            I state that I have/my child has read and agree(s) to abide by the terms and conditions set forth in the BPS Code of Conduct, and to abide by all decisions made by teachers, staff, and those in authority. I agree that BPS has the right to enforce these rules, standards, and instructions. I agree that my/my child’s participation in this field trip may at any time be terminated by BPS in the light of my/my child’s failure to follow these regulations, or for any reason which BPS may deem to be in the best interest of a student group, and that I/my child may be sent home at my own expense with no refund as a result. In addition, chaperones may alter trip activities to ensure individual and/or group safety.
+          </p>
+        </div>
+
+        <!-- STUDENT AGREEMENT -->
+        <div class="section-block">
+          <h2>STUDENT AGREEMENT</h2>
+          <p>
+            While participating in this field trip, I understand I will be a representative of BPS and my community. I understand that appropriate standards must be observed, and I will accept responsibility for maintaining good conduct and abide by school based rules and the Boston Public Schools’ Code of Conduct.
+          </p>
+          <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 8pt; margin-bottom: 4pt; gap: 20pt;">
+            <div style="flex: 1.6;">
+              <div style="border-bottom: 1px solid #000; height: 11pt;">X</div>
+              <div style="font-size: 8.5pt; padding-top: 1pt;">Student Signature</div>
+            </div>
+            <div style="flex: 0.8;">
+              <div style="border-bottom: 1px solid #000; height: 11pt;">&nbsp;</div>
+              <div style="font-size: 8.5pt; padding-top: 1pt;">Date</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MEDICAL AUTHORIZATION -->
+        <div class="section-block">
+          <h2>MEDICAL AUTHORIZATION</h2>
+          <p>
+            I certify that I am/my child is in good physical and mental health and I have/my child has no special medical or physical conditions which would impede participation in this field trip.
+          </p>
+          <p>
+            I agree to disclose to BPS any medications and/or prescriptions which I/my child shall or should take at any time during the duration of the field trip.
+          </p>
+          <p>
+            In the event of serious illness or injury to my child/ward, I expressly consent by my signature to the administration of emergency medical care, if in the opinion of attending medical personnel, such action is advisable. Further, I authorize the chaperones listed to act on my behalf as parent/guardian of my child/ward while participating in the above described trip including the admittance to and release from a medical facility.
+          </p>
+
+          <!-- Medication Checkboxes -->
+          <div style="padding-left: 10pt; margin: 4pt 0;">
+            <div style="margin-bottom: 2.5pt; display: flex; align-items: center;">
+              <span id="boxMedDoesNot" class="form-checkbox">&nbsp;</span>
+              <span>My child <strong>DOES NOT</strong> require medication during this trip.</span>
+            </div>
+            <div style="margin-bottom: 2.5pt; display: flex; align-items: center;">
+              <span id="boxMedDoes" class="form-checkbox">&nbsp;</span>
+              <span>My child <strong>DOES</strong> require medication during this authorized trip.</span>
+            </div>
+          </div>
+
+          <p style="margin-bottom: 2pt;">
+            If you checked yes, please describe in the space below the type of medication and the required administration of this medication. If medication is taken on an as-needed basis, specify the symptoms or conditions when medication is to be taken and the time at which it may be given again.
+          </p>
+
+          <!-- Medication Description Lines -->
+          <div id="prevMedLines" style="margin-bottom: 5pt;">
+            <div style="border-bottom: 1px solid #000; min-height: 12pt; padding: 0 3pt; font-weight: 600;" id="prevMedLine1">&nbsp;</div>
+            <div style="border-bottom: 1px solid #000; min-height: 12pt; padding: 0 3pt; font-weight: 600;" id="prevMedLine2">&nbsp;</div>
+          </div>
+        </div>
+
+        <!-- PARENT / GUARDIAN PERMISSION & SIGNATURE BLOCK -->
+        <div class="section-block">
+          <p style="font-style: italic; font-weight: 700; margin-bottom: 2.5pt;">
+            If the applicant is under 18 years of age, the following statement must be read and signed by the student’s parent or legal guardian:
+          </p>
+          <p>
+            I certify that I am the parent and legal guardian of the applicant, that I have read and that I understand the above Agreement, and that I accept and will be bound by its terms and conditions on my own behalf and on behalf of the student.
+          </p>
+
+          <!-- Permission Student Name Line -->
+          <div style="margin: 5pt 0;">
+            I give permission for:
+            <span style="display: inline-block; width: 220pt; text-align: center; vertical-align: top;">
+              <span id="prevStudentPerm" style="display: block; border-bottom: 1px solid #000; min-height: 11pt; font-weight: 600;">&nbsp;</span>
+              <span style="display: block; font-size: 8pt; line-height: 1.1;">(student)</span>
+            </span>
+            to participate in all aspects of this trip.
+          </div>
+
+          <!-- Parent Signature & Date -->
+          <div style="display: flex; align-items: flex-end; gap: 16pt; margin: 6pt 0 5pt 0;">
+            <div style="flex: 1.7; display: flex; align-items: flex-end; gap: 4pt;">
+              <span style="white-space: nowrap;">Parent/Guardian Signature/s</span>
+              <span style="flex: 1; border-bottom: 1px solid #000; height: 11pt;"></span>
+            </div>
+            <div style="flex: 0.7; display: flex; align-items: flex-end; gap: 4pt;">
+              <span style="white-space: nowrap;">Date</span>
+              <span style="flex: 1; border-bottom: 1px solid #000; height: 11pt;"></span>
+            </div>
+          </div>
+
+          <!-- Parent/Guardian Contact Information -->
+          <p style="font-style: italic; font-weight: 700; margin: 4pt 0 3pt 0;">
+            The parent/legal guardian must complete the information below: (Please print)
+          </p>
+
+          <div style="space-y: 3pt;">
+            <!-- Parent Name -->
+            <div style="display: flex; align-items: flex-end; gap: 4pt; margin-bottom: 3pt;">
+              <span style="white-space: nowrap;">Parent/Guardian/s First and Last Name/s:</span>
+              <span id="prevParentName" class="fill-line" style="flex: 1;">&nbsp;</span>
+            </div>
+
+            <!-- Address -->
+            <div style="display: flex; align-items: flex-end; gap: 4pt; margin-bottom: 3pt;">
+              <span style="white-space: nowrap;">Address:</span>
+              <span id="prevAddress" class="fill-line" style="flex: 1;">&nbsp;</span>
+            </div>
+
+            <!-- Telephones -->
+            <div style="display: flex; align-items: flex-end; gap: 6pt; margin-bottom: 3pt;">
+              <span style="white-space: nowrap;">Telephone: (Cell)</span>
+              <span id="prevPhoneCell" class="fill-line" style="flex: 1;">&nbsp;</span>
+              <span style="white-space: nowrap;">(Home)</span>
+              <span id="prevPhoneHome" class="fill-line" style="flex: 1;">&nbsp;</span>
+              <span style="white-space: nowrap;">(Work)</span>
+              <span id="prevPhoneWork" class="fill-line" style="flex: 1;">&nbsp;</span>
+            </div>
+
+            <!-- Emergency Contact Name -->
+            <div style="display: flex; align-items: flex-end; gap: 4pt; margin-bottom: 3pt;">
+              <span style="white-space: nowrap;"><strong>Emergency Contact’s</strong> First and Last Name (other than parent/guardians):</span>
+              <span id="prevEmergName" class="fill-line" style="flex: 1;">&nbsp;</span>
+            </div>
+
+            <!-- Relationship & Emergency Phone -->
+            <div style="display: flex; align-items: flex-end; gap: 6pt;">
+              <span style="white-space: nowrap;">Relationship to Student:</span>
+              <span id="prevEmergRel" class="fill-line" style="flex: 0.9;">&nbsp;</span>
+              <span style="white-space: nowrap;">Emergency Contact’s Telephone #s:</span>
+              <span id="prevEmergPhone" class="fill-line" style="flex: 1.1;">&nbsp;</span>
+            </div>
+          </div>
+        </div>
+
+      </article>
+    </main>
+  </div>
+
+  <!-- Custom Confirmation Modal (No browser confirm/alert used) -->
+  <div id="confirmModal" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div>
+          <h3 id="modalTitle" class="text-sm font-bold text-slate-900">Clear all form fields?</h3>
+          <p id="modalDesc" class="text-xs text-slate-500 mt-1">This will empty all editable fields so you can start from a blank permission slip.</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" id="modalCancel" class="px-3.5 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition">Cancel</button>
+        <button type="button" id="modalConfirm" class="px-3.5 py-1.5 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Default values matching the original uploaded permission slip
+     */
+    const DEFAULT_DATA = {
+      school: "Murphy K - 8",
+      date: "1/28/26   9 AM to 2 PM",
+      destination: "STEMatch - RAPDev",
+      purpose: "Museum Exploration",
+      activities: "Corporate visit: RapDev\n10:10 Company Introduction(s)\n10:30 Department visit breakouts (scavenger hunt/Bingo card)\n12:00 Wrap Up (Lunch)",
+      supervision: "all_times",
+      exceptions: "",
+      transport: "Public Transit or School Bus",
+      studentName: "",
+      medOption: "none",
+      medDetails: "",
+      parentName: "",
+      address: "",
+      phoneCell: "",
+      phoneHome: "",
+      phoneWork: "",
+      emergName: "",
+      emergRel: "",
+      emergPhone: ""
+    };
+
+    // DOM References
+    const el = {
+      inputSchool: document.getElementById('inputSchool'),
+      inputDate: document.getElementById('inputDate'),
+      inputDestination: document.getElementById('inputDestination'),
+      inputPurpose: document.getElementById('inputPurpose'),
+      inputActivities: document.getElementById('inputActivities'),
+      inputExceptions: document.getElementById('inputExceptions'),
+      exceptionsInputWrapper: document.getElementById('exceptionsInputWrapper'),
+      inputTransport: document.getElementById('inputTransport'),
+      inputStudentName: document.getElementById('inputStudentName'),
+      inputMedDetails: document.getElementById('inputMedDetails'),
+      medDetailsWrapper: document.getElementById('medDetailsWrapper'),
+      inputParentName: document.getElementById('inputParentName'),
+      inputAddress: document.getElementById('inputAddress'),
+      inputPhoneCell: document.getElementById('inputPhoneCell'),
+      inputPhoneHome: document.getElementById('inputPhoneHome'),
+      inputPhoneWork: document.getElementById('inputPhoneWork'),
+      inputEmergName: document.getElementById('inputEmergName'),
+      inputEmergRel: document.getElementById('inputEmergRel'),
+      inputEmergPhone: document.getElementById('inputEmergPhone'),
+
+      // Preview Elements
+      documentSheet: document.getElementById('documentSheet'),
+      prevSchool: document.getElementById('prevSchool'),
+      prevStudentTop: document.getElementById('prevStudentTop'),
+      prevDate: document.getElementById('prevDate'),
+      prevDestination: document.getElementById('prevDestination'),
+      prevPurpose: document.getElementById('prevPurpose'),
+      prevActivities: document.getElementById('prevActivities'),
+      boxSupAll: document.getElementById('boxSupAll'),
+      boxSupExc: document.getElementById('boxSupExc'),
+      prevExceptions: document.getElementById('prevExceptions'),
+      prevTransport: document.getElementById('prevTransport'),
+      boxMedDoesNot: document.getElementById('boxMedDoesNot'),
+      boxMedDoes: document.getElementById('boxMedDoes'),
+      prevMedLine1: document.getElementById('prevMedLine1'),
+      prevMedLine2: document.getElementById('prevMedLine2'),
+      prevStudentPerm: document.getElementById('prevStudentPerm'),
+      prevParentName: document.getElementById('prevParentName'),
+      prevAddress: document.getElementById('prevAddress'),
+      prevPhoneCell: document.getElementById('prevPhoneCell'),
+      prevPhoneHome: document.getElementById('prevPhoneHome'),
+      prevPhoneWork: document.getElementById('prevPhoneWork'),
+      prevEmergName: document.getElementById('prevEmergName'),
+      prevEmergRel: document.getElementById('prevEmergRel'),
+      prevEmergPhone: document.getElementById('prevEmergPhone'),
+
+      // Controls
+      toggleHighlights: document.getElementById('toggleHighlights'),
+      btnPrint: document.getElementById('btnPrint'),
+      btnReset: document.getElementById('btnReset'),
+      btnClear: document.getElementById('btnClear'),
+
+      // Mobile tabs
+      tabEdit: document.getElementById('tabEdit'),
+      tabPreview: document.getElementById('tabPreview'),
+      editorPanel: document.getElementById('editorPanel'),
+      previewPanel: document.getElementById('previewPanel'),
+
+      // Modal
+      confirmModal: document.getElementById('confirmModal'),
+      modalCancel: document.getElementById('modalCancel'),
+      modalConfirm: document.getElementById('modalConfirm')
+    };
+
+    /**
+     * Updates the live document preview from current form input states
+     */
+    function updatePreview() {
+      try {
+        // Trip Details
+        el.prevSchool.textContent = el.inputSchool.value || "\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0";
+        el.prevDate.textContent = el.inputDate.value || "\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0";
+        el.prevDestination.textContent = el.inputDestination.value || "\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0";
+        el.prevPurpose.textContent = el.inputPurpose.value || "\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0";
+        el.prevActivities.textContent = el.inputActivities.value || "\u00A0";
+        el.prevTransport.textContent = el.inputTransport.value || "____________________";
+
+        // Supervision Radio Buttons
+        const supVal = document.querySelector('input[name="supervisionOption"]:checked')?.value || "all_times";
+        if (supVal === "all_times") {
+          el.boxSupAll.textContent = "X";
+          el.boxSupExc.innerHTML = "&nbsp;";
+          el.exceptionsInputWrapper.classList.add('hidden');
+          el.prevExceptions.textContent = "";
+        } else {
+          el.boxSupAll.innerHTML = "&nbsp;";
+          el.boxSupExc.textContent = "X";
+          el.exceptionsInputWrapper.classList.remove('hidden');
+          el.prevExceptions.textContent = el.inputExceptions.value ? ` ${el.inputExceptions.value}` : "";
+        }
+
+        // Student Name (updates both top table and bottom permission line)
+        const sName = el.inputStudentName.value.trim();
+        el.prevStudentTop.textContent = sName;
+        el.prevStudentPerm.innerHTML = sName ? escapeHtml(sName) : "&nbsp;";
+
+        // Medication Option
+        const medVal = document.querySelector('input[name="medOption"]:checked')?.value || "none";
+        if (medVal === "does_not") {
+          el.boxMedDoesNot.textContent = "X";
+          el.boxMedDoes.innerHTML = "&nbsp;";
+          el.medDetailsWrapper.classList.add('hidden');
+        } else if (medVal === "does") {
+          el.boxMedDoesNot.innerHTML = "&nbsp;";
+          el.boxMedDoes.textContent = "X";
+          el.medDetailsWrapper.classList.remove('hidden');
+        } else {
+          el.boxMedDoesNot.innerHTML = "&nbsp;";
+          el.boxMedDoes.innerHTML = "&nbsp;";
+          el.medDetailsWrapper.classList.add('hidden');
+        }
+
+        // Medication Description Lines
+        const medText = medVal === "does" ? el.inputMedDetails.value.trim() : "";
+        if (medText) {
+          // Split across two lines cleanly if lengthy
+          if (medText.length > 85) {
+            const splitIdx = medText.lastIndexOf(' ', 85);
+            const cut = splitIdx > 40 ? splitIdx : 85;
+            el.prevMedLine1.textContent = medText.slice(0, cut);
+            el.prevMedLine2.textContent = medText.slice(cut).trim();
+          } else {
+            el.prevMedLine1.textContent = medText;
+            el.prevMedLine2.innerHTML = "&nbsp;";
+          }
+        } else {
+          el.prevMedLine1.innerHTML = "&nbsp;";
+          el.prevMedLine2.innerHTML = "&nbsp;";
+        }
+
+        // Parent / Guardian Optional Pre-Fill Fields
+        setFillLine(el.prevParentName, el.inputParentName.value);
+        setFillLine(el.prevAddress, el.inputAddress.value);
+        setFillLine(el.prevPhoneCell, el.inputPhoneCell.value);
+        setFillLine(el.prevPhoneHome, el.inputPhoneHome.value);
+        setFillLine(el.prevPhoneWork, el.inputPhoneWork.value);
+        setFillLine(el.prevEmergName, el.inputEmergName.value);
+        setFillLine(el.prevEmergRel, el.inputEmergRel.value);
+        setFillLine(el.prevEmergPhone, el.inputEmergPhone.value);
+      } catch (err) {
+        console.error("Preview update error:", err);
+      }
+    }
+
+    function setFillLine(targetEl, val) {
+      const trimmed = val.trim();
+      if (trimmed) {
+        targetEl.textContent = trimmed;
+      } else {
+        targetEl.innerHTML = "&nbsp;";
+      }
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    /**
+     * Populates inputs with a given data object
+     */
+    function applyFormData(data) {
+      el.inputSchool.value = data.school;
+      el.inputDate.value = data.date;
+      el.inputDestination.value = data.destination;
+      el.inputPurpose.value = data.purpose;
+      el.inputActivities.value = data.activities;
+      el.inputExceptions.value = data.exceptions;
+      el.inputTransport.value = data.transport;
+      el.inputStudentName.value = data.studentName;
+      el.inputMedDetails.value = data.medDetails;
+      el.inputParentName.value = data.parentName;
+      el.inputAddress.value = data.address;
+      el.inputPhoneCell.value = data.phoneCell;
+      el.inputPhoneHome.value = data.phoneHome;
+      el.inputPhoneWork.value = data.phoneWork;
+      el.inputEmergName.value = data.emergName;
+      el.inputEmergRel.value = data.emergRel;
+      el.inputEmergPhone.value = data.emergPhone;
+
+      const supRadio = document.querySelector(`input[name="supervisionOption"][value="${data.supervision}"]`);
+      if (supRadio) supRadio.checked = true;
+
+      const medRadio = document.querySelector(`input[name="medOption"][value="${data.medOption}"]`);
+      if (medRadio) medRadio.checked = true;
+
+      updatePreview();
+    }
+
+    // Attach real-time listeners to all inputs
+    const allInputs = document.querySelectorAll('#editorPanel input, #editorPanel textarea');
+    allInputs.forEach(input => {
+      input.addEventListener('input', updatePreview);
+      input.addEventListener('change', updatePreview);
+    });
+
+    // Toggle Highlight Visibility on Preview
+    el.toggleHighlights.addEventListener('change', (e) => {
+      if (e.target.checked) {
+        el.documentSheet.classList.remove('no-highlight');
+      } else {
+        el.documentSheet.classList.add('no-highlight');
+      }
+    });
+
+    // Print / Save as PDF Button
+    el.btnPrint.addEventListener('click', () => {
+      window.print();
+    });
+
+    // Reset to Original Sample Button
+    el.btnReset.addEventListener('click', () => {
+      applyFormData(DEFAULT_DATA);
+    });
+
+    // Clear Form Button with Custom Confirmation Modal
+    el.btnClear.addEventListener('click', () => {
+      el.confirmModal.classList.remove('hidden');
+      el.confirmModal.classList.add('flex');
+    });
+
+    el.modalCancel.addEventListener('click', () => {
+      el.confirmModal.classList.add('hidden');
+      el.confirmModal.classList.remove('flex');
+    });
+
+    el.modalConfirm.addEventListener('click', () => {
+      applyFormData({
+        school: "",
+        date: "",
+        destination: "",
+        purpose: "",
+        activities: "",
+        supervision: "all_times",
+        exceptions: "",
+        transport: "",
+        studentName: "",
+        medOption: "none",
+        medDetails: "",
+        parentName: "",
+        address: "",
+        phoneCell: "",
+        phoneHome: "",
+        phoneWork: "",
+        emergName: "",
+        emergRel: "",
+        emergPhone: ""
+      });
+      el.confirmModal.classList.add('hidden');
+      el.confirmModal.classList.remove('flex');
+    });
+
+    // Mobile Tab Switching
+    el.tabEdit.addEventListener('click', () => {
+      el.editorPanel.classList.remove('hidden');
+      el.previewPanel.classList.add('hidden');
+      el.previewPanel.classList.remove('flex');
+      el.tabEdit.className = "flex-1 py-2 text-xs font-semibold rounded-lg bg-blue-50 text-blue-700 border border-blue-200";
+      el.tabPreview.className = "flex-1 py-2 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 border border-transparent";
+    });
+
+    el.tabPreview.addEventListener('click', () => {
+      el.editorPanel.classList.add('hidden');
+      el.previewPanel.classList.remove('hidden');
+      el.previewPanel.classList.add('flex');
+      el.tabPreview.className = "flex-1 py-2 text-xs font-semibold rounded-lg bg-blue-50 text-blue-700 border border-blue-200";
+      el.tabEdit.className = "flex-1 py-2 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 border border-transparent";
+    });
+
+    // Ensure responsive layout resets cleanly on window resize
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 1024) {
+        el.editorPanel.classList.remove('hidden');
+        el.previewPanel.classList.remove('hidden');
+        el.previewPanel.classList.add('flex');
+      }
+    });
+
+    // Initialize preview on load
+    window.addEventListener('DOMContentLoaded', () => {
+      updatePreview();
+    });
+  </script>
+</body>
+</html>
